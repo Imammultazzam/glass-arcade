@@ -37,8 +37,8 @@
       "4 Tanaman",
       "3 Zombie"
     ]
-  }
-    {
+  },
+  {
     "id": "voxel-craft",
     "title": "Voxel Craft",
     "genre": "Sandbox",
@@ -50,5 +50,18 @@
       "Kreatif",
       "Craft & Masak"
     ]
-    }
+  },
+  {
+    "id": "voxel-strike",
+    "title": "Voxel Strike",
+    "genre": "Sports",
+    "status": "active",
+    "description": "Sepak bola 3D voxel 4v4 mode landscape dengan kamera wide broadcast, pilihan 4 jersey tim, 3 level AI, dan kontrol sentuh responsif.",
+    "url": "games/voxel-football.html",
+    "tags": [
+      "4v4",
+      "Landscape",
+      "Sports"
+    ]
+  }
 ]
