@@ -38,4 +38,17 @@
       "3 Zombie"
     ]
   }
+    {
+    "id": "voxel-craft",
+    "title": "Voxel Craft",
+    "genre": "Sandbox",
+    "status": "active",
+    "description": "Jelajahi pulau voxel prosedural, menambang, crafting, berburu domba, memasak, melawan zombie, berenang, dan terbang di mode Kreatif.",
+    "url": "games/voxel-craft.html",
+    "tags": [
+      "Survival",
+      "Kreatif",
+      "Craft & Masak"
+    ]
+    }
 ]
