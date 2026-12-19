@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Voxel Garden — Defense 3D</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #4ade80;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      touch-action: none;
+      overscroll-behavior: none;
+    }
+
+    #game-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    canvas#game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* Top HUD */
+    #hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left));
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 20;
+      gap: 8px;
+    }
+
+    .hud-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: clamp(0.8rem, 2.5vw, 0.94rem);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
+    }
+
+    .sun-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      background: #facc15;
+      border: 2px solid #fef08a;
+      box-shadow: 0 0 8px rgba(250, 204, 21, 0.75);
+      display: inline-block;
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .icon-btn:active { transform: scale(0.92); }
+
+    /* Bottom Seed Tray (Touch-friendly) */
+    #seed-bar {
+      position: fixed;
+      left: 50%;
+      bottom: max(10px, env(safe-area-inset-bottom) + 6px);
+      transform: translateX(-50%);
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: rgba(69, 26, 3, 0.84);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 2px solid rgba(253, 224, 71, 0.45);
+      border-radius: 18px;
+      padding: 6px 8px;
+      z-index: 22;
+      max-width: calc(100vw - 16px);
+      overflow-x: auto;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.4);
+    }
+
+    .seed-card {
+      flex: 0 0 auto;
+      min-width: 60px;
+      padding: 6px 8px;
+      border-radius: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .seed-card .seed-icon {
+      font-size: 1.15rem;
+      line-height: 1.1;
+    }
+    .seed-card .seed-name {
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+    .seed-card .seed-cost {
+      font-size: 0.68rem;
+      font-weight: 900;
+      color: #fde047;
+    }
+    .seed-card.selected {
+      background: rgba(250, 204, 21, 0.34);
+      border-color: #fde047;
+      transform: translateY(-4px) scale(1.04);
+      box-shadow: 0 6px 14px rgba(250, 204, 21, 0.32);
+    }
+    .seed-card.cant-afford {
+      opacity: 0.48;
+    }
+    .seed-card.shovel.selected {
+      background: rgba(239, 68, 68, 0.38);
+      border-color: #fca5a5;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: 16%;
+      left: 50%;
+      transform: translateX(-50%) scale(0.86);
+      background: rgba(15, 23, 42, 0.84);
+      color: #fde047;
+      border: 1.5px solid #fde047;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 28;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    /* Overlays */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 30;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+    .overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #start-screen {
+      justify-content: space-between;
+      padding: max(26px, env(safe-area-inset-top) + 18px) 16px max(22px, env(safe-area-inset-bottom) + 14px);
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.26) 0%, rgba(15, 23, 42, 0.08) 52%, rgba(15, 23, 42, 0.5) 100%);
+    }
+
+    .title-block {
+      text-align: center;
+    }
+    .game-title {
+      font-size: clamp(2.3rem, 9vw, 4rem);
+      font-weight: 900;
+      color: #fff;
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+      text-shadow: 0 4px 0 #15803d, 0 8px 0 #0f172a, 0 14px 28px rgba(15, 23, 42, 0.45);
+    }
+    .game-title span {
+      color: #fde047;
+      text-shadow: 0 4px 0 #ca8a04, 0 8px 0 #0f172a, 0 14px 28px rgba(15, 23, 42, 0.45);
+    }
+    .best-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      color: #fde047;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 5px 14px;
+      border-radius: 999px;
+    }
+
+    .start-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      max-width: 240px;
+      border: none;
+      border-radius: 18px;
+      padding: 14px 24px;
+      min-height: 50px;
+      font-size: 1.2rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      color: #0f172a;
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      box-shadow: 0 5px 0 #b45309, 0 12px 24px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+    }
+    .btn-primary:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #b45309;
+    }
+
+    .btn-secondary {
+      border: 2px solid rgba(255, 255, 255, 0.38);
+      border-radius: 14px;
+      padding: 11px 16px;
+      min-height: 44px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #fff;
+      background: rgba(15, 23, 42, 0.65);
+      cursor: pointer;
+    }
+
+    .hint-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .hint-bar span {
+      background: rgba(15, 23, 42, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* Modals */
+    .modal-bg {
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(7px);
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 310px;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      border-radius: 24px;
+      padding: 22px 18px;
+      color: #fff;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+    .modal-title {
+      font-size: 1.55rem;
+      font-weight: 900;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+    }
+    .stat-box {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 10px 8px;
+    }
+    .stat-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      color: #94a3b8;
+      font-weight: 800;
+    }
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 900;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+    .btn-row > button { flex: 1; }
+
+    /* Rotate tip on narrow portrait */
+    #rotate-tip {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.86);
+      border: 1.5px solid rgba(250, 204, 21, 0.65);
+      color: #fef08a;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    #rotate-tip button {
+      border: none;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      border-radius: 999px;
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+    @media (orientation: portrait) and (max-width: 700px) {
+      #rotate-tip.show { display: inline-flex; }
+    }
+  </style>
+</head>
+<body>
+  <div id="game-wrap">
+    <canvas id="game-canvas"></canvas>
+  </div>
+
+  <div id="toast"></div>
+  <div id="rotate-tip" class="show">
+    <span>Putar HP landscape agar petak lebih lega</span>
+    <button type="button" id="rotate-dismiss" aria-label="Tutup">×</button>
+  </div>
+
+  <!-- Top HUD -->
+  <div id="hud">
+    <div class="hud-left">
+      <div class="hud-pill"><span class="sun-dot"></span><span id="sun-display" style="color:#fde047">150</span></div>
+      <div class="hud-pill">Wave <span id="wave-display" style="color:#67e8f9">1</span></div>
+      <div class="hud-pill">Skor <span id="score-display">0</span></div>
+    </div>
+    <div class="hud-right">
+      <button id="mute-btn" class="icon-btn" aria-label="Suara">
+        <svg id="icon-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+        <svg id="icon-off" style="display:none" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+      </button>
+      <button id="pause-btn" class="icon-btn" aria-label="Jeda" style="display:none">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Seed Selection Tray -->
+  <div id="seed-bar" aria-label="Pilih Tanaman">
+    <button type="button" class="seed-card" data-tool="sunflower">
+      <span class="seed-icon">🌻</span>
+      <span class="seed-name">Matahari</span>
+      <span class="seed-cost">50</span>
+    </button>
+    <button type="button" class="seed-card selected" data-tool="peashooter">
+      <span class="seed-icon">🌱</span>
+      <span class="seed-name">Penembak</span>
+      <span class="seed-cost">100</span>
+    </button>
+    <button type="button" class="seed-card" data-tool="wallnut">
+      <span class="seed-icon">🥔</span>
+      <span class="seed-name">Kacang</span>
+      <span class="seed-cost">50</span>
+    </button>
+    <button type="button" class="seed-card" data-tool="snowpea">
+      <span class="seed-icon">❄️</span>
+      <span class="seed-name">Es</span>
+      <span class="seed-cost">175</span>
+    </button>
+    <button type="button" class="seed-card shovel" data-tool="shovel">
+      <span class="seed-icon">🪓</span>
+      <span class="seed-name">Sekop</span>
+      <span class="seed-cost" style="color:#fca5a5">Hapus</span>
+    </button>
+  </div>
+
+  <!-- Start Screen -->
+  <div id="start-screen" class="overlay">
+    <div class="title-block">
+      <div class="game-title">VOXEL<br><span>GARDEN</span></div>
+      <div class="best-chip">REKOR: <span id="start-best">0</span></div>
+    </div>
+    <div class="start-actions">
+      <button id="start-btn" class="btn-primary">MAIN</button>
+      <div class="hint-bar">
+        <span>Pilih Bibit → Tap Petak</span>
+        <span>Tap Matahari (+25)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause Screen -->
+  <div id="pause-screen" class="overlay modal-bg hidden">
+    <div class="modal-card">
+      <div class="modal-title">JEDA</div>
+      <button id="resume-btn" class="btn-primary">LANJUT</button>
+      <div class="btn-row">
+        <button id="pause-restart-btn" class="btn-secondary">ULANGI</button>
+        <button id="pause-menu-btn" class="btn-secondary">KEMBALI</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Screen -->
+  <div id="gameover-screen" class="overlay modal-bg hidden">
+    <div class="modal-card">
+      <div class="modal-title" style="color:#fca5a5">ZOMBIE MASUK!</div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Skor</div>
+          <div class="stat-value" id="go-score">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Terbaik</div>
+          <div class="stat-value" id="go-best" style="color:#fde047">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Wave</div>
+          <div class="stat-value" id="go-wave" style="color:#67e8f9">1</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Kalah</div>
+          <div class="stat-value" id="go-kills" style="color:#4ade80">0</div>
+        </div>
+      </div>
+      <button id="restart-btn" class="btn-primary" style="max-width:none">MAIN LAGI</button>
+      <button id="go-menu-btn" class="btn-secondary" style="width:100%">KEMBALI</button>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. AUDIO SYNTH (Web Audio API)
+      // ============================================================
+      class SoundFX {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+        }
+        unlock() {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+        tone(f1, f2, dur, type = 'triangle', vol = 0.08) {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const o = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          o.type = type;
+          o.frequency.setValueAtTime(f1, now);
+          if (f2 !== f1) o.frequency.exponentialRampToValueAtTime(Math.max(30, f2), now + dur);
+          g.gain.setValueAtTime(vol, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          o.connect(g);
+          g.connect(this.ctx.destination);
+          o.start(now);
+          o.stop(now + dur + 0.02);
+        }
+        plant() { this.tone(240, 420, 0.09, 'triangle', 0.11); }
+        shovel() { this.tone(280, 140, 0.09, 'square', 0.06); }
+        sun() { this.tone(760, 1180, 0.11, 'sine', 0.11); }
+        shoot() { this.tone(440, 260, 0.06, 'triangle', 0.04); }
+        hit() { this.tone(180, 95, 0.05, 'square', 0.035); }
+        mower() { this.tone(120, 260, 0.35, 'sawtooth', 0.1); }
+        wave() {
+          this.tone(440, 554, 0.12, 'triangle', 0.1);
+          setTimeout(() => this.tone(554, 659, 0.14, 'triangle', 0.1), 90);
+          setTimeout(() => this.tone(659, 880, 0.22, 'triangle', 0.11), 190);
+        }
+        lose() { this.tone(220, 70, 0.45, 'sawtooth', 0.12); }
+        click() { this.tone(500, 600, 0.05, 'triangle', 0.07); }
+      }
+      const sfx = new SoundFX();
+
+      // Storage
+      function loadBest() {
+        try { return parseInt(localStorage.getItem('voxel_garden_best') || '0', 10) || 0; }
+        catch (e) { return 0; }
+      }
+      function saveBest(v) {
+        try { localStorage.setItem('voxel_garden_best', String(v)); }
+        catch (e) {}
+      }
+      let bestScore = loadBest();
+
+      // DOM
+      const canvas = document.getElementById('game-canvas');
+      const sunEl = document.getElementById('sun-display');
+      const waveEl = document.getElementById('wave-display');
+      const scoreEl = document.getElementById('score-display');
+      const startBestEl = document.getElementById('start-best');
+      const seedBar = document.getElementById('seed-bar');
+      const startScreen = document.getElementById('start-screen');
+      const pauseScreen = document.getElementById('pause-screen');
+      const goScreen = document.getElementById('gameover-screen');
+      const pauseBtn = document.getElementById('pause-btn');
+      const toastEl = document.getElementById('toast');
+
+      startBestEl.textContent = bestScore.toLocaleString('id-ID');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1350);
+      }
+
+      // ============================================================
+      // 2. THREE.JS SCENE (Mobile-Optimized Voxel Lawn)
+      // ============================================================
+      const ROWS = 5;
+      const COLS = 9;
+      const TILE = 1.6;
+      const ORIGIN_X = -((COLS - 1) * TILE) / 2;
+      const ORIGIN_Z = -((ROWS - 1) * TILE) / 2;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x7dd3fc);
+      scene.fog = new THREE.Fog(0x9ee2fd, 28, 62);
+
+      const camera = new THREE.PerspectiveCamera(42, 1, 0.2, 90);
+
+      function handleResize() {
+        const w = window.innerWidth;
+        const h = Math.max(1, window.innerHeight);
+        const aspect = w / h;
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        renderer.setSize(w, h, false);
+        camera.aspect = aspect;
+        if (aspect < 0.85) {
+          camera.fov = 62;
+          camera.position.set(0, 16.5, 14.5);
+        } else if (aspect < 1.25) {
+          camera.fov = 50;
+          camera.position.set(0, 13.5, 12.2);
+        } else {
+          camera.fov = 42;
+          camera.position.set(0, 11.4, 10.6);
+        }
+        camera.lookAt(0.2, 0, 0.3);
+        camera.updateProjectionMatrix();
+      }
+      handleResize();
+      window.addEventListener('resize', handleResize);
+
+      scene.add(new THREE.HemisphereLight(0xf0f9ff, 0x4d7c0f, 0.98));
+      const sunLight = new THREE.DirectionalLight(0xfffbeb, 0.9);
+      sunLight.position.set(10, 22, 14);
+      scene.add(sunLight);
+
+      const geoBox = new THREE.BoxGeometry(1, 1, 1);
+      const mat = {
+        grassA: new THREE.MeshLambertMaterial({ color: 0x4ade80 }),
+        grassB: new THREE.MeshLambertMaterial({ color: 0x22c55e }),
+        dirt: new THREE.MeshLambertMaterial({ color: 0x8b5a2b }),
+        stone: new THREE.MeshLambertMaterial({ color: 0xcbd5e1 }),
+        road: new THREE.MeshLambertMaterial({ color: 0x475569 }),
+        porch: new THREE.MeshLambertMaterial({ color: 0xb45309 }),
+        highlight: new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.42 }),
+        stem: new THREE.MeshLambertMaterial({ color: 0x16a34a }),
+        peaGreen: new THREE.MeshLambertMaterial({ color: 0x4ade80 }),
+        peaDark: new THREE.MeshLambertMaterial({ color: 0x15803d }),
+        iceBlue: new THREE.MeshLambertMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.25 }),
+        sunYellow: new THREE.MeshLambertMaterial({ color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.4 }),
+        sunCore: new THREE.MeshLambertMaterial({ color: 0x92400e }),
+        nut: new THREE.MeshLambertMaterial({ color: 0xd97706 }),
+        nutDark: new THREE.MeshLambertMaterial({ color: 0x78350f }),
+        eye: new THREE.MeshLambertMaterial({ color: 0x0f172a }),
+        zSkin: new THREE.MeshLambertMaterial({ color: 0x84cc16 }),
+        zCoat: new THREE.MeshLambertMaterial({ color: 0x6b4423 }),
+        zPants: new THREE.MeshLambertMaterial({ color: 0x334155 }),
+        zCone: new THREE.MeshLambertMaterial({ color: 0xf97316 }),
+        zBucket: new THREE.MeshLambertMaterial({ color: 0x94a3b8 }),
+        mowerRed: new THREE.MeshLambertMaterial({ color: 0xef4444 }),
+        mowerDark: new THREE.MeshLambertMaterial({ color: 0x1e293b }),
+        fence: new THREE.MeshLambertMaterial({ color: 0x92400e }),
+        bush: new THREE.MeshLambertMaterial({ color: 0x15803d })
+      };
+
+      function mkBox(w, h, d, m, x = 0, y = 0, z = 0) {
+        const mesh = new THREE.Mesh(geoBox, m);
+        mesh.scale.set(w, h, d);
+        mesh.position.set(x, y, z);
+        return mesh;
+      }
+
+      // Build lawn tiles (also used as raycast targets!)
+      const tileMeshes = [];
+      const tileMap = {}; // "r,c" -> { plant: null }
+
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const x = ORIGIN_X + c * TILE;
+          const z = ORIGIN_Z + r * TILE;
+          const tile = mkBox(TILE - 0.04, 0.5, TILE - 0.04, (r + c) % 2 === 0 ? mat.grassA : mat.grassB, x, -0.25, z);
+          tile.userData = { row: r, col: c };
+          scene.add(tile);
+          tileMeshes.push(tile);
+          tileMap[`${r},${c}`] = null;
+        }
+      }
+
+      // Dirt base, stone house porch on left, asphalt road on right, wooden fence on back
+      scene.add(mkBox(COLS * TILE + 4.4, 1.2, ROWS * TILE + 2.2, mat.dirt, 0, -1.05, 0));
+      scene.add(mkBox(2.0, 0.65, ROWS * TILE + 0.8, mat.porch, ORIGIN_X - TILE * 1.15, -0.22, 0));
+      scene.add(mkBox(2.2, 0.48, ROWS * TILE + 1.2, mat.road, ORIGIN_X + (COLS - 0.5) * TILE + 1.12, -0.25, 0));
+      scene.add(mkBox(COLS * TILE + 1.2, 1.1, 0.35, mat.fence, 0, 0.42, ORIGIN_Z - TILE * 0.72));
+      for (let c = 0; c <= COLS; c += 2) {
+        scene.add(mkBox(0.32, 1.45, 0.48, mat.fence, ORIGIN_X + c * TILE - TILE * 0.5, 0.6, ORIGIN_Z - TILE * 0.72));
+      }
+
+      // Selection highlight pad
+      const hoverPad = mkBox(TILE - 0.08, 0.08, TILE - 0.08, mat.highlight, 0, 0.05, 0);
+      hoverPad.visible = false;
+      scene.add(hoverPad);
+
+      // ============================================================
+      // 3. PLANT, ZOMBIE, SUN, PROJECTILE & MOWER BUILDERS
+      // ============================================================
+      const PLANT_COSTS = {
+        sunflower: 50,
+        peashooter: 100,
+        wallnut: 50,
+        snowpea: 175,
+        shovel: 0
+      };
+
+      function buildPlantMesh(type) {
+        const g = new THREE.Group();
+        if (type === 'sunflower') {
+          g.add(mkBox(0.24, 0.85, 0.24, mat.stem, 0, 0.42, 0));
+          g.add(mkBox(0.75, 0.14, 0.32, mat.stem, 0, 0.08, 0));
+          g.add(mkBox(0.95, 0.95, 0.28, mat.sunYellow, 0, 1.05, 0));
+          g.add(mkBox(0.54, 0.54, 0.34, mat.sunCore, 0, 1.05, 0.02));
+        } else if (type === 'peashooter' || type === 'snowpea') {
+          const headMat = type === 'snowpea' ? mat.iceBlue : mat.peaGreen;
+          g.add(mkBox(0.24, 0.78, 0.24, mat.stem, 0, 0.39, 0));
+          g.add(mkBox(0.72, 0.14, 0.46, mat.stem, 0, 0.08, 0));
+          g.add(mkBox(0.72, 0.66, 0.66, headMat, 0, 0.98, 0));
+          // Barrel snout facing +X
+          g.add(mkBox(0.46, 0.34, 0.34, type === 'snowpea' ? mat.iceBlue : mat.peaDark, 0.46, 0.95, 0));
+          g.add(mkBox(0.12, 0.12, 0.12, mat.eye, 0.22, 1.12, 0.32));
+          g.add(mkBox(0.12, 0.12, 0.12, mat.eye, 0.22, 1.12, -0.32));
+        } else if (type === 'wallnut') {
+          g.add(mkBox(0.96, 1.12, 0.88, mat.nut, 0, 0.56, 0));
+          g.add(mkBox(1.0, 0.22, 0.92, mat.nutDark, 0, 0.14, 0));
+          g.add(mkBox(0.14, 0.18, 0.12, mat.eye, 0.46, 0.76, 0.2));
+          g.add(mkBox(0.14, 0.18, 0.12, mat.eye, 0.46, 0.76, -0.2));
+        }
+        return g;
+      }
+
+      function buildZombieMesh(type) {
+        const g = new THREE.Group();
+        const body = new THREE.Group();
+        g.add(body);
+        // Legs
+        body.add(mkBox(0.28, 0.58, 0.26, mat.zPants, 0, 0.29, -0.18));
+        body.add(mkBox(0.28, 0.58, 0.26, mat.zPants, 0, 0.29, 0.18));
+        // Torso
+        body.add(mkBox(0.48, 0.76, 0.66, mat.zCoat, 0, 0.96, 0));
+        // Arms outstretched toward -X
+        body.add(mkBox(0.65, 0.22, 0.22, mat.zSkin, -0.38, 1.12, -0.4));
+        body.add(mkBox(0.65, 0.22, 0.22, mat.zSkin, -0.38, 1.12, 0.4));
+        // Head
+        body.add(mkBox(0.58, 0.58, 0.58, mat.zSkin, 0, 1.62, 0));
+        body.add(mkBox(0.12, 0.12, 0.12, mat.eye, -0.28, 1.68, 0.16));
+        body.add(mkBox(0.12, 0.12, 0.12, mat.eye, -0.28, 1.68, -0.16));
+
+        if (type === 'cone') {
+          body.add(mkBox(0.66, 0.14, 0.66, mat.zCone, 0, 1.94, 0));
+          body.add(mkBox(0.48, 0.34, 0.48, mat.zCone, 0, 2.16, 0));
+          body.add(mkBox(0.28, 0.28, 0.28, mat.zCone, 0, 2.42, 0));
+        } else if (type === 'bucket') {
+          body.add(mkBox(0.66, 0.52, 0.66, mat.zBucket, 0, 2.02, 0));
+        }
+        return { group: g, body };
+      }
+
+      function buildSunMesh() {
+        const g = new THREE.Group();
+        g.add(mkBox(0.76, 0.76, 0.76, mat.sunYellow));
+        const r = mkBox(0.76, 0.76, 0.76, mat.sunYellow);
+        r.rotation.set(Math.PI / 4, Math.PI / 4, 0);
+        g.add(r);
+        return g;
+      }
+
+      function buildMowerMesh() {
+        const g = new THREE.Group();
+        g.add(mkBox(0.95, 0.45, 0.85, mat.mowerRed, 0, 0.35, 0));
+        g.add(mkBox(0.12, 0.85, 0.75, mat.mowerDark, -0.5, 0.72, 0));
+        g.add(mkBox(0.32, 0.32, 0.18, mat.mowerDark, 0.3, 0.18, 0.48));
+        g.add(mkBox(0.32, 0.32, 0.18, mat.mowerDark, 0.3, 0.18, -0.48));
+        g.add(mkBox(0.32, 0.32, 0.18, mat.mowerDark, -0.3, 0.18, 0.48));
+        g.add(mkBox(0.32, 0.32, 0.18, mat.mowerDark, -0.3, 0.18, -0.48));
+        return g;
+      }
+
+      // ============================================================
+      // 4. GAME STATE & ENTITIES
+      // ============================================================
+      let mode = 'menu'; // 'menu' | 'playing' | 'paused' | 'gameover'
+      let sun = 150;
+      let score = 0;
+      let kills = 0;
+      let wave = 1;
+      let selectedTool = 'peashooter';
+      let plants = [];
+      let zombies = [];
+      let projectiles = [];
+      let suns = [];
+      let mowers = [];
+      let skySunTimer = 5.0;
+      let zombieSpawnTimer = 4.5;
+      let zombiesSpawnedInWave = 0;
+      let zombiesPerWave = 6;
+
+      function updateSeedUI() {
+        sunEl.textContent = String(sun);
+        waveEl.textContent = String(wave);
+        scoreEl.textContent = score.toLocaleString('id-ID');
+        document.querySelectorAll('.seed-card').forEach((card) => {
+          const tool = card.getAttribute('data-tool');
+          card.classList.toggle('selected', tool === selectedTool);
+          if (tool !== 'shovel') {
+            card.classList.toggle('cant-afford', sun < PLANT_COSTS[tool]);
+          }
+        });
+      }
+
+      function clearEntities() {
+        for (const p of plants) scene.remove(p.mesh);
+        plants = [];
+        for (const z of zombies) scene.remove(z.mesh);
+        zombies = [];
+        for (const pr of projectiles) scene.remove(pr.mesh);
+        projectiles = [];
+        for (const s of suns) scene.remove(s.mesh);
+        suns = [];
+        for (const m of mowers) scene.remove(m.mesh);
+        mowers = [];
+        for (const k of Object.keys(tileMap)) tileMap[k] = null;
+      }
+
+      function spawnMowers() {
+        for (let r = 0; r < ROWS; r++) {
+          const mesh = buildMowerMesh();
+          const x = ORIGIN_X - TILE * 0.92;
+          const z = ORIGIN_Z + r * TILE;
+          mesh.position.set(x, 0, z);
+          scene.add(mesh);
+          mowers.push({ row: r, x, z, active: false, used: false, mesh });
+        }
+      }
+
+      function spawnSun(x, z, fromSky = false) {
+        const mesh = buildSunMesh();
+        const startY = fromSky ? 8.5 : 1.7;
+        const targetY = 0.72;
+        mesh.position.set(x, startY, z);
+        scene.add(mesh);
+        suns.push({ mesh, x, y: startY, targetY, z, life: 11.0, collected: false });
+      }
+
+      function spawnZombie() {
+        const r = Math.floor(Math.random() * ROWS);
+        let type = 'basic';
+        let hp = 100;
+        let speed = 0.78 + Math.min(0.45, wave * 0.06);
+        const roll = Math.random();
+        if (wave >= 3 && roll < 0.24) {
+          type = 'bucket';
+          hp = 290;
+          speed *= 0.88;
+        } else if (wave >= 2 && roll < 0.55) {
+          type = 'cone';
+          hp = 190;
+        }
+        const built = buildZombieMesh(type);
+        const x = ORIGIN_X + COLS * TILE + 0.8;
+        const z = ORIGIN_Z + r * TILE;
+        built.group.position.set(x, 0, z);
+        scene.add(built.group);
+        zombies.push({
+          row: r, type, x, z, hp, maxHp: hp, speed,
+          slowTimer: 0, eatTimer: 0, walkPhase: Math.random() * 6,
+          mesh: built.group, body: built.body
+        });
+      }
+
+      function resetGame() {
+        clearEntities();
+        sun = 150;
+        score = 0;
+        kills = 0;
+        wave = 1;
+        selectedTool = 'peashooter';
+        skySunTimer = 4.2;
+        zombieSpawnTimer = 5.0;
+        zombiesSpawnedInWave = 0;
+        zombiesPerWave = 6;
+        hoverPad.visible = false;
+        spawnMowers();
+        updateSeedUI();
+      }
+
+      function startGame() {
+        sfx.unlock();
+        sfx.click();
+        resetGame();
+        mode = 'playing';
+        startScreen.classList.add('hidden');
+        pauseScreen.classList.add('hidden');
+        goScreen.classList.add('hidden');
+        seedBar.style.display = 'flex';
+        pauseBtn.style.display = 'inline-flex';
+      }
+
+      function togglePause() {
+        if (mode === 'playing') {
+          mode = 'paused';
+          pauseScreen.classList.remove('hidden');
+          sfx.click();
+        } else if (mode === 'paused') {
+          mode = 'playing';
+          pauseScreen.classList.add('hidden');
+          lastTime = performance.now();
+          sfx.click();
+        }
+      }
+
+      function backToMenu() {
+        sfx.click();
+        clearEntities();
+        mode = 'menu';
+        pauseScreen.classList.add('hidden');
+        goScreen.classList.add('hidden');
+        startScreen.classList.remove('hidden');
+        seedBar.style.display = 'none';
+        pauseBtn.style.display = 'none';
+        hoverPad.visible = false;
+        startBestEl.textContent = bestScore.toLocaleString('id-ID');
+      }
+
+      function endGame() {
+        mode = 'gameover';
+        seedBar.style.display = 'none';
+        pauseBtn.style.display = 'none';
+        sfx.lose();
+        if (score > bestScore) {
+          bestScore = score;
+          saveBest(bestScore);
+        }
+        startBestEl.textContent = bestScore.toLocaleString('id-ID');
+        document.getElementById('go-score').textContent = score.toLocaleString('id-ID');
+        document.getElementById('go-best').textContent = bestScore.toLocaleString('id-ID');
+        document.getElementById('go-wave').textContent = String(wave);
+        document.getElementById('go-kills').textContent = String(kills);
+        goScreen.classList.remove('hidden');
+      }
+
+      // ============================================================
+      // 5. POINTER / TOUCH INTERACTION (Tap Sun or Tile)
+      // ============================================================
+      const raycaster = new THREE.Raycaster();
+      const pointerNDC = new THREE.Vector2();
+
+      function setNDC(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      }
+
+      function handleBoardTap(clientX, clientY) {
+        if (mode !== 'playing') return;
+        sfx.unlock();
+        setNDC(clientX, clientY);
+        raycaster.setFromCamera(pointerNDC, camera);
+
+        // 1. Check Sun pickup first (generous distance check for mobile thumbs!)
+        for (let i = suns.length - 1; i >= 0; i--) {
+          const s = suns[i];
+          const rayDist = raycaster.ray.distanceToPoint(s.mesh.position);
+          if (rayDist < 1.15) {
+            sun += 25;
+            score += 5;
+            sfx.sun();
+            scene.remove(s.mesh);
+            suns.splice(i, 1);
+            updateSeedUI();
+            return;
+          }
+        }
+
+        // 2. Check Tile tap
+        const hits = raycaster.intersectObjects(tileMeshes, false);
+        if (hits.length > 0) {
+          const { row, col } = hits[0].object.userData;
+          const key = `${row},${col}`;
+          const existing = tileMap[key];
+
+          if (selectedTool === 'shovel') {
+            if (existing) {
+              scene.remove(existing.mesh);
+              plants = plants.filter((p) => p !== existing);
+              tileMap[key] = null;
+              sfx.shovel();
+            }
+            return;
+          }
+
+          if (existing) {
+            showToast('Petak sudah terisi!');
+            return;
+          }
+
+          const cost = PLANT_COSTS[selectedTool];
+          if (sun < cost) {
+            showToast('Matahari tidak cukup!');
+            return;
+          }
+
+          sun -= cost;
+          const mesh = buildPlantMesh(selectedTool);
+          const x = ORIGIN_X + col * TILE;
+          const z = ORIGIN_Z + row * TILE;
+          mesh.position.set(x, 0, z);
+          scene.add(mesh);
+
+          const plant = {
+            type: selectedTool,
+            row, col, x, z,
+            hp: selectedTool === 'wallnut' ? 420 : 120,
+            timer: selectedTool === 'sunflower' ? 5.5 : 1.0,
+            mesh,
+            bob: Math.random() * 6
+          };
+          plants.push(plant);
+          tileMap[key] = plant;
+          sfx.plant();
+          updateSeedUI();
+        }
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        handleBoardTap(e.clientX, e.clientY);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (mode !== 'playing') return;
+        setNDC(e.clientX, e.clientY);
+        raycaster.setFromCamera(pointerNDC, camera);
+        const hits = raycaster.intersectObjects(tileMeshes, false);
+        if (hits.length > 0) {
+          const { row, col } = hits[0].object.userData;
+          hoverPad.position.set(ORIGIN_X + col * TILE, 0.04, ORIGIN_Z + row * TILE);
+          hoverPad.visible = true;
+        } else {
+          hoverPad.visible = false;
+        }
+      }, { passive: true });
+
+      // Seed card selection
+      document.querySelectorAll('.seed-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          sfx.unlock();
+          sfx.click();
+          selectedTool = card.getAttribute('data-tool');
+          updateSeedUI();
+        });
+      });
+
+      // Buttons
+      document.getElementById('start-btn').addEventListener('click', startGame);
+      document.getElementById('restart-btn').addEventListener('click', startGame);
+      document.getElementById('resume-btn').addEventListener('click', togglePause);
+      document.getElementById('pause-restart-btn').addEventListener('click', startGame);
+      document.getElementById('pause-menu-btn').addEventListener('click', backToMenu);
+      document.getElementById('go-menu-btn').addEventListener('click', backToMenu);
+      document.getElementById('rotate-dismiss').addEventListener('click', () => {
+        document.getElementById('rotate-tip').classList.remove('show');
+      });
+      pauseBtn.addEventListener('click', togglePause);
+
+      const muteBtn = document.getElementById('mute-btn');
+      const iconOn = document.getElementById('icon-on');
+      const iconOff = document.getElementById('icon-off');
+      muteBtn.addEventListener('click', () => {
+        sfx.unlock();
+        sfx.muted = !sfx.muted;
+        iconOn.style.display = sfx.muted ? 'none' : 'block';
+        iconOff.style.display = sfx.muted ? 'block' : 'none';
+      });
+
+      // ============================================================
+      // 6. MAIN LOOP
+      // ============================================================
+      let rafId = null;
+      let lastTime = performance.now();
+
+      function update(dt) {
+        if (mode !== 'playing') return;
+
+        // Sky sun spawn
+        skySunTimer -= dt;
+        if (skySunTimer <= 0) {
+          skySunTimer = 6.2 + Math.random() * 2.5;
+          const rx = ORIGIN_X + Math.random() * (COLS - 1) * TILE;
+          const rz = ORIGIN_Z + Math.random() * (ROWS - 1) * TILE;
+          spawnSun(rx, rz, true);
+        }
+
+        // Update suns
+        for (let i = suns.length - 1; i >= 0; i--) {
+          const s = suns[i];
+          if (s.y > s.targetY) s.y = Math.max(s.targetY, s.y - 2.3 * dt);
+          s.mesh.position.y = s.y + Math.sin(performance.now() * 0.005 + i) * 0.08;
+          s.mesh.rotation.y += dt * 1.8;
+          s.life -= dt;
+          if (s.life <= 0) {
+            scene.remove(s.mesh);
+            suns.splice(i, 1);
+          }
+        }
+
+        // Zombie wave spawner
+        if (zombiesSpawnedInWave < zombiesPerWave) {
+          zombieSpawnTimer -= dt;
+          if (zombieSpawnTimer <= 0) {
+            spawnZombie();
+            zombiesSpawnedInWave++;
+            zombieSpawnTimer = Math.max(1.8, 5.2 - wave * 0.45) + Math.random() * 1.2;
+          }
+        } else if (zombies.length === 0) {
+          wave++;
+          zombiesSpawnedInWave = 0;
+          zombiesPerWave = 6 + wave * 2;
+          zombieSpawnTimer = 3.2;
+          sun += 50;
+          sfx.wave();
+          showToast('GELOMBANG ' + wave + '! (+50 MATAHARI)');
+          updateSeedUI();
+        }
+
+        // Update plants
+        for (const p of plants) {
+          p.bob += dt * 3.5;
+          p.mesh.scale.y = 1 + Math.sin(p.bob) * 0.04;
+          p.timer -= dt;
+
+          if (p.type === 'sunflower' && p.timer <= 0) {
+            p.timer = 9.5;
+            spawnSun(p.x + (Math.random() - 0.5) * 0.4, p.z + 0.35, false);
+          } else if ((p.type === 'peashooter' || p.type === 'snowpea') && p.timer <= 0) {
+            const hasTarget = zombies.some((z) => z.row === p.row && z.x > p.x - 0.3);
+            if (hasTarget) {
+              p.timer = 1.45;
+              const isIce = p.type === 'snowpea';
+              const proj = mkBox(0.36, 0.36, 0.36, isIce ? mat.iceBlue : mat.peaGreen, p.x + 0.55, 0.95, p.z);
+              scene.add(proj);
+              projectiles.push({ row: p.row, x: p.x + 0.55, z: p.z, ice: isIce, mesh: proj });
+              sfx.shoot();
+            }
+          }
+        }
+
+        // Update projectiles
+        for (let i = projectiles.length - 1; i >= 0; i--) {
+          const pr = projectiles[i];
+          pr.x += 7.8 * dt;
+          pr.mesh.position.x = pr.x;
+          let hit = false;
+          for (let j = zombies.length - 1; j >= 0; j--) {
+            const z = zombies[j];
+            if (z.row === pr.row && Math.abs(pr.x - z.x) < 0.6) {
+              z.hp -= 26;
+              if (pr.ice) z.slowTimer = 3.2;
+              sfx.hit();
+              hit = true;
+              if (z.hp <= 0) {
+                scene.remove(z.mesh);
+                zombies.splice(j, 1);
+                kills++;
+                score += z.type === 'bucket' ? 100 : z.type === 'cone' ? 75 : 50;
+                updateSeedUI();
+              }
+              break;
+            }
+          }
+          if (hit || pr.x > ORIGIN_X + COLS * TILE + 2) {
+            scene.remove(pr.mesh);
+            projectiles.splice(i, 1);
+          }
+        }
+
+        // Update zombies
+        for (let i = zombies.length - 1; i >= 0; i--) {
+          const z = zombies[i];
+          if (z.slowTimer > 0) {
+            z.slowTimer -= dt;
+            z.body.scale.set(1.03, 1.0, 1.03);
+          } else {
+            z.body.scale.set(1, 1, 1);
+          }
+
+          // Check plant collision in same lane
+          let blockingPlant = null;
+          for (const p of plants) {
+            if (p.row === z.row && z.x > p.x - 0.3 && z.x - p.x < 0.72) {
+              blockingPlant = p;
+              break;
+            }
+          }
+
+          if (blockingPlant) {
+            z.eatTimer += dt;
+            z.body.rotation.z = Math.sin(z.eatTimer * 14) * 0.14;
+            if (z.eatTimer > 0.45) {
+              z.eatTimer = 0;
+              blockingPlant.hp -= 20;
+              if (blockingPlant.hp <= 0) {
+                scene.remove(blockingPlant.mesh);
+                tileMap[`${blockingPlant.row},${blockingPlant.col}`] = null;
+                plants = plants.filter((pl) => pl !== blockingPlant);
+              }
+            }
+          } else {
+            const spd = z.slowTimer > 0 ? z.speed * 0.48 : z.speed;
+            z.x -= spd * dt;
+            z.walkPhase += dt * (z.slowTimer > 0 ? 3.5 : 6.5);
+            z.body.rotation.z = Math.sin(z.walkPhase) * 0.08;
+            z.mesh.position.x = z.x;
+          }
+
+          // Check mower / lose line
+          if (z.x < ORIGIN_X - TILE * 0.55) {
+            const mower = mowers.find((m) => m.row === z.row && !m.used);
+            if (mower) {
+              if (!mower.active) {
+                mower.active = true;
+                sfx.mower();
+                showToast('PEMOTONG RUMPUT!');
+              }
+            } else if (z.x < ORIGIN_X - TILE * 1.15) {
+              endGame();
+              return;
+            }
+          }
+        }
+
+        // Update mowers
+        for (const m of mowers) {
+          if (!m.active || m.used) continue;
+          m.x += 12.5 * dt;
+          m.mesh.position.x = m.x;
+          for (let j = zombies.length - 1; j >= 0; j--) {
+            const z = zombies[j];
+            if (z.row === m.row && Math.abs(z.x - m.x) < 0.85) {
+              scene.remove(z.mesh);
+              zombies.splice(j, 1);
+              kills++;
+              score += 50;
+              updateSeedUI();
+            }
+          }
+          if (m.x > ORIGIN_X + COLS * TILE + 2.5) {
+            m.used = true;
+            m.active = false;
+            scene.remove(m.mesh);
+          }
+        }
+      }
+
+      function animate(now) {
+        rafId = requestAnimationFrame(animate);
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+        update(dt);
+        renderer.render(scene, camera);
+      }
+
+      window.addEventListener('load', () => {
+        if (rafId) cancelAnimationFrame(rafId);
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(animate);
+      });
+      if (document.readyState === 'complete') {
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(animate);
+      }
+    })();
+  </script>
+</body>
+</html>
