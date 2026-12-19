@@ -7,14 +7,9 @@
   <style>
     :root {
       --glass-bg: rgba(255, 255, 255, 0.14);
-      --glass-bg-strong: rgba(255, 255, 255, 0.22);
       --glass-border: rgba(255, 255, 255, 0.38);
-      --glass-border-soft: rgba(255, 255, 255, 0.2);
       --text-main: #ffffff;
       --text-muted: rgba(241, 245, 249, 0.84);
-      --accent-cyan: #67e8f9;
-      --accent-gold: #fde047;
-      --accent-pink: #f9a8d4;
       --shadow-glass: 0 24px 60px rgba(15, 23, 42, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 0 rgba(255, 255, 255, 0.12);
     }
 
@@ -25,9 +20,7 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html {
-      scroll-behavior: smooth;
-    }
+    html { scroll-behavior: smooth; }
 
     body {
       min-height: 100vh;
@@ -37,7 +30,6 @@
       overflow-x: hidden;
     }
 
-    /* Fullscreen Three.js Liquid Glass Background */
     #bg-canvas {
       position: fixed;
       inset: 0;
@@ -48,7 +40,6 @@
       pointer-events: none;
     }
 
-    /* Ambient sheen overlay */
     .ambient-overlay {
       position: fixed;
       inset: 0;
@@ -60,7 +51,6 @@
         radial-gradient(circle at 50% 90%, rgba(250, 204, 21, 0.12), transparent 45%);
     }
 
-    /* Reusable Liquid Glass Panel */
     .glass {
       position: relative;
       background: linear-gradient(145deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.08) 55%, rgba(255, 255, 255, 0.14) 100%);
@@ -80,21 +70,31 @@
       opacity: 0.7;
     }
 
-    .glass > * {
-      position: relative;
-      z-index: 1;
-    }
+    .glass > * { position: relative; z-index: 1; }
 
-    /* Page Container */
     .page {
       position: relative;
       z-index: 2;
       max-width: 1080px;
       margin: 0 auto;
-      padding: max(14px, env(safe-area-inset-top)) 16px max(36px, env(safe-area-inset-bottom) + 20px);
+      padding: max(14px, env(safe-area-inset-top)) 16px max(108px, env(safe-area-inset-bottom) + 96px);
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 20px;
+    }
+
+    /* Views */
+    .tab-view {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+      animation: fadeSlide 0.24s ease;
+    }
+    .tab-view.active { display: flex; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     /* Navbar */
@@ -117,6 +117,7 @@
       color: #fff;
       text-decoration: none;
       white-space: nowrap;
+      cursor: pointer;
     }
 
     .brand-orb {
@@ -131,28 +132,6 @@
       font-size: 0.8rem;
     }
 
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .nav-link {
-      color: var(--text-muted);
-      text-decoration: none;
-      font-size: 0.85rem;
-      font-weight: 700;
-      padding: 7px 12px;
-      border-radius: 999px;
-      transition: background 0.2s ease, color 0.2s ease;
-      white-space: nowrap;
-    }
-
-    .nav-link:hover {
-      background: rgba(255, 255, 255, 0.14);
-      color: #fff;
-    }
-
     .nav-cta {
       border: 1px solid rgba(255, 255, 255, 0.5);
       background: linear-gradient(135deg, rgba(103, 232, 249, 0.35), rgba(59, 130, 246, 0.35));
@@ -162,22 +141,12 @@
       padding: 8px 16px;
       border-radius: 999px;
       cursor: pointer;
-      transition: transform 0.12s ease, background 0.2s ease;
       white-space: nowrap;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
     }
+    .nav-cta:active { transform: scale(0.95); }
 
-    .nav-cta:active {
-      transform: scale(0.95);
-    }
-
-    @media (max-width: 560px) {
-      .nav-link.hide-sm {
-        display: none;
-      }
-    }
-
-    /* Hero Showcase */
+    /* Hero */
     .hero {
       border-radius: 32px;
       padding: clamp(22px, 4vw, 38px);
@@ -186,12 +155,8 @@
       gap: 24px;
       align-items: center;
     }
-
     @media (max-width: 800px) {
-      .hero {
-        grid-template-columns: 1fr;
-        text-align: center;
-      }
+      .hero { grid-template-columns: 1fr; text-align: center; }
     }
 
     .badge-row {
@@ -200,11 +165,8 @@
       gap: 8px;
       margin-bottom: 14px;
     }
-
     @media (max-width: 800px) {
-      .badge-row {
-        justify-content: center;
-      }
+      .badge-row { justify-content: center; }
     }
 
     .glass-pill {
@@ -221,13 +183,11 @@
       border: 1px solid rgba(255, 255, 255, 0.32);
       color: #e0f2fe;
     }
-
     .glass-pill.live {
       background: rgba(34, 211, 238, 0.22);
       border-color: rgba(103, 232, 249, 0.6);
       color: #ecfeff;
     }
-
     .live-dot {
       width: 7px;
       height: 7px;
@@ -237,33 +197,27 @@
     }
 
     .hero h1 {
-      font-size: clamp(2.1rem, 5.2vw, 3.6rem);
+      font-size: clamp(2.05rem, 5vw, 3.5rem);
       font-weight: 900;
-      line-height: 1.02;
+      line-height: 1.03;
       letter-spacing: -0.025em;
       text-shadow: 0 10px 30px rgba(15, 23, 42, 0.35);
     }
-
     .hero h1 .grad {
       background: linear-gradient(95deg, #fde047 0%, #67e8f9 52%, #f9a8d4 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
     }
-
     .hero p {
       margin-top: 14px;
-      font-size: clamp(0.95rem, 2vw, 1.05rem);
+      font-size: clamp(0.94rem, 2vw, 1.04rem);
       line-height: 1.6;
       color: var(--text-muted);
       max-width: 52ch;
     }
-
     @media (max-width: 800px) {
-      .hero p {
-        margin-left: auto;
-        margin-right: auto;
-      }
+      .hero p { margin-left: auto; margin-right: auto; }
     }
 
     .hero-actions {
@@ -272,79 +226,54 @@
       flex-wrap: wrap;
       gap: 12px;
     }
-
     @media (max-width: 800px) {
-      .hero-actions {
-        justify-content: center;
-      }
+      .hero-actions { justify-content: center; }
     }
 
     .btn-liquid {
       border: 1px solid rgba(255, 255, 255, 0.65);
       border-radius: 18px;
-      padding: 13px 24px;
-      font-size: 0.98rem;
+      padding: 13px 22px;
+      font-size: 0.96rem;
       font-weight: 900;
       letter-spacing: 0.03em;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 9px;
-      transition: transform 0.14s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      gap: 8px;
+      transition: transform 0.14s ease, filter 0.2s ease;
     }
-
     .btn-liquid-primary {
       color: #0f172a;
       background: linear-gradient(135deg, #fef08a 0%, #facc15 55%, #67e8f9 130%);
       box-shadow: 0 10px 28px rgba(250, 204, 21, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
-
-    .btn-liquid-primary:hover {
-      filter: brightness(1.06);
-      transform: translateY(-2px);
-    }
-
     .btn-liquid-ghost {
       color: #fff;
       background: rgba(255, 255, 255, 0.12);
       backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
       text-decoration: none;
     }
+    .btn-liquid:active { transform: scale(0.96); }
 
-    .btn-liquid-ghost:hover {
-      background: rgba(255, 255, 255, 0.2);
-      transform: translateY(-2px);
-    }
-
-    .btn-liquid:active {
-      transform: scale(0.96);
-    }
-
-    /* Visual Showcase Tile inside Hero */
     .showcase-card {
       border-radius: 24px;
-      padding: 18px;
+      padding: 16px;
       background: linear-gradient(160deg, rgba(14, 165, 233, 0.28), rgba(15, 23, 42, 0.42));
       border: 1px solid rgba(255, 255, 255, 0.36);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 16px 36px rgba(15, 23, 42, 0.28);
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
       cursor: pointer;
-      transition: transform 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.2s ease;
     }
-
-    .showcase-card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(255, 255, 255, 0.65);
-    }
+    .showcase-card:hover { transform: translateY(-3px); }
 
     .showcase-art {
       position: relative;
-      height: 185px;
+      height: 175px;
       border-radius: 16px;
       overflow: hidden;
       background: linear-gradient(180deg, #38bdf8 0%, #7dd3fc 52%, #e0f2fe 100%);
@@ -353,8 +282,6 @@
       align-items: center;
       justify-content: center;
     }
-
-    /* Stylized mini CSS voxel track illustration */
     .mini-track {
       position: absolute;
       bottom: -24px;
@@ -364,23 +291,19 @@
       transform: perspective(180px) rotateX(62deg);
       border-left: 10px solid #facc15;
       border-right: 10px solid #facc15;
-      box-shadow: 0 20px 30px rgba(15, 23, 42, 0.4);
     }
-
     .mini-rails {
       position: absolute;
       inset: 0;
       background:
         repeating-linear-gradient(90deg, transparent 0 26px, #e2e8f0 26px 31px, transparent 31px 52px, #e2e8f0 52px 57px, transparent 57px 78px),
         repeating-linear-gradient(180deg, rgba(92, 64, 51, 0.85) 0 8px, transparent 8px 28px);
-      opacity: 0.9;
     }
-
     .mini-play-btn {
       position: relative;
       z-index: 2;
-      width: 64px;
-      height: 64px;
+      width: 62px;
+      height: 62px;
       border-radius: 50%;
       background: rgba(15, 23, 42, 0.52);
       backdrop-filter: blur(10px);
@@ -389,12 +312,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.38);
-      transition: transform 0.2s ease;
-    }
-
-    .showcase-card:hover .mini-play-btn {
-      transform: scale(1.1);
     }
 
     .showcase-meta {
@@ -404,112 +321,129 @@
       gap: 10px;
       text-align: left;
     }
+    .showcase-meta strong { font-size: 1.02rem; display: block; }
+    .showcase-meta span { font-size: 0.78rem; color: var(--text-muted); }
 
-    .showcase-meta strong {
-      font-size: 1.05rem;
-      display: block;
-    }
-
-    .showcase-meta span {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    .char-dots {
-      display: flex;
-      gap: 5px;
-    }
-
+    .char-dots { display: flex; gap: 5px; }
     .char-dots i {
-      width: 14px;
-      height: 14px;
+      width: 13px;
+      height: 13px;
       border-radius: 4px;
       display: inline-block;
       border: 1.5px solid rgba(255, 255, 255, 0.85);
     }
 
-    /* Section Header */
     .section-head {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
       padding: 0 4px;
+      gap: 10px;
     }
+    .section-head h2 { font-size: 1.2rem; font-weight: 800; }
+    .section-head span { font-size: 0.8rem; color: var(--text-muted); }
 
-    .section-head h2 {
-      font-size: 1.2rem;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-    }
-
-    .section-head span {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-
-    /* Feature Grid */
     .features-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
+      gap: 12px;
     }
-
-    @media (max-width: 860px) {
-      .features-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    @media (max-width: 480px) {
-      .features-grid {
-        grid-template-columns: 1fr;
-      }
-    }
+    @media (max-width: 860px) { .features-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .features-grid { grid-template-columns: 1fr; } }
 
     .feature-card {
       border-radius: 22px;
-      padding: 18px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
-
     .feature-icon {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 12px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       background: rgba(255, 255, 255, 0.18);
       border: 1px solid rgba(255, 255, 255, 0.35);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+    .feature-card h3 { font-size: 0.94rem; font-weight: 800; }
+    .feature-card p { font-size: 0.8rem; line-height: 1.45; color: var(--text-muted); }
+
+    /* Search & Filter bar on Games Tab */
+    .search-panel {
+      border-radius: 24px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
-    .feature-card h3 {
-      font-size: 0.96rem;
-      font-weight: 800;
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      border-radius: 16px;
+      padding: 10px 14px;
+    }
+    .search-box input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    .search-box input::placeholder { color: rgba(226, 232, 240, 0.68); }
+    .clear-search-btn {
+      border: none;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
     }
 
-    .feature-card p {
-      font-size: 0.82rem;
-      line-height: 1.48;
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .filter-chip {
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.1);
       color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .filter-chip.active {
+      background: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
+      border-color: #fde047;
     }
 
-    /* Arcade Library */
+    /* Game Grid */
     .library-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 14px;
     }
-
-    @media (max-width: 780px) {
-      .library-grid {
-        grid-template-columns: 1fr;
-      }
-    }
+    @media (max-width: 780px) { .library-grid { grid-template-columns: 1fr; } }
 
     .game-tile {
       border-radius: 22px;
@@ -519,48 +453,143 @@
       justify-content: space-between;
       gap: 14px;
     }
-
     .game-tile-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-
-    .game-tile h3 {
-      font-size: 1.05rem;
-      font-weight: 800;
-      margin-top: 8px;
-    }
-
-    .game-tile p {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      margin-top: 4px;
-      line-height: 1.45;
-    }
+    .game-tile h3 { font-size: 1.06rem; font-weight: 800; margin-top: 8px; }
+    .game-tile p { font-size: 0.82rem; color: var(--text-muted); margin-top: 4px; line-height: 1.45; }
 
     .tile-btn {
       width: 100%;
       border-radius: 14px;
-      padding: 10px 14px;
-      font-size: 0.86rem;
+      padding: 11px 14px;
+      font-size: 0.88rem;
       font-weight: 800;
       cursor: pointer;
       border: 1px solid rgba(255, 255, 255, 0.4);
       background: rgba(255, 255, 255, 0.16);
       color: #fff;
-      transition: background 0.15s ease, transform 0.1s ease;
     }
-
     .tile-btn.ready {
-      background: linear-gradient(135deg, rgba(250, 204, 21, 0.92), rgba(103, 232, 249, 0.92));
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.94), rgba(103, 232, 249, 0.94));
       color: #0f172a;
       border-color: rgba(255, 255, 255, 0.8);
     }
 
-    .tile-btn:active {
-      transform: scale(0.97);
+    .empty-state {
+      border-radius: 22px;
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--text-muted);
+      grid-column: 1 / -1;
     }
+
+    /* Profile Tab */
+    .profile-card {
+      border-radius: 30px;
+      padding: clamp(22px, 4vw, 34px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+      max-width: 560px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .profile-avatar {
+      width: 86px;
+      height: 86px;
+      border-radius: 28px;
+      background: linear-gradient(135deg, #67e8f9 0%, #3b82f6 50%, #ec4899 100%);
+      border: 2px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 14px 32px rgba(103, 232, 249, 0.35), inset 0 2px 2px rgba(255, 255, 255, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.1rem;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .profile-name {
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: -0.015em;
+    }
+    .profile-role {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #67e8f9;
+      margin-top: -8px;
+    }
+    .profile-bio {
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+      max-width: 40ch;
+    }
+
+    .profile-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      margin-top: 6px;
+    }
+    .pstat {
+      border-radius: 16px;
+      padding: 12px 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+    .pstat strong { display: block; font-size: 1.15rem; font-weight: 900; color: #fde047; }
+    .pstat span { font-size: 0.7rem; color: var(--text-muted); font-weight: 700; }
+
+    .profile-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    .profile-form {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      margin-top: 8px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .profile-form.open { display: flex; }
+    .profile-form label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #e2e8f0;
+      margin-bottom: 4px;
+      display: block;
+    }
+    .profile-form input, .profile-form textarea {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      background: rgba(15, 23, 42, 0.35);
+      color: #fff;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .profile-form textarea { resize: vertical; min-height: 70px; }
 
     /* Footer */
     .footer {
@@ -571,11 +600,75 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--text-muted);
     }
 
-    /* Liquid Glass Game Arena Modal */
+    /* Bottom Floating Liquid Glass Navigation Dock */
+    .bottom-dock {
+      position: fixed;
+      left: 50%;
+      bottom: max(14px, env(safe-area-inset-bottom) + 10px);
+      transform: translateX(-50%);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 999px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.1) 58%, rgba(255, 255, 255, 0.18) 100%);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.46);
+      box-shadow:
+        0 18px 42px rgba(15, 23, 42, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.75),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.16);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .bottom-dock.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-50%) translateY(20px);
+    }
+
+    .dock-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: rgba(241, 245, 249, 0.85);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .dock-btn svg { flex: 0 0 auto; }
+
+    .dock-btn.active {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.94) 0%, rgba(224, 242, 254, 0.9) 100%);
+      color: #0f172a;
+      border-color: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 8px 20px rgba(103, 232, 249, 0.35), inset 0 1px 0 #fff;
+    }
+
+    .dock-btn:not(.active):hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+    }
+    .dock-btn:active { transform: scale(0.94); }
+
+    @media (max-width: 400px) {
+      .dock-btn { padding: 10px 13px; font-size: 0.78rem; gap: 5px; }
+    }
+
+    /* Game Arena Modal */
     #game-modal {
       position: fixed;
       inset: 0;
@@ -592,12 +685,7 @@
       pointer-events: none;
       transition: opacity 0.25s ease, visibility 0.25s ease;
     }
-
-    #game-modal.open {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-    }
+    #game-modal.open { opacity: 1; visibility: visible; pointer-events: auto; }
 
     .arena-bar {
       border-radius: 18px;
@@ -607,22 +695,8 @@
       justify-content: space-between;
       gap: 10px;
     }
-
-    .arena-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.92rem;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    .arena-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
+    .arena-title { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; font-weight: 800; }
+    .arena-controls { display: flex; align-items: center; gap: 6px; }
     .arena-btn {
       border: 1px solid rgba(255, 255, 255, 0.35);
       background: rgba(255, 255, 255, 0.14);
@@ -632,52 +706,30 @@
       padding: 7px 12px;
       border-radius: 12px;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: background 0.15s ease, transform 0.1s ease;
-      white-space: nowrap;
     }
-
-    .arena-btn:hover {
-      background: rgba(255, 255, 255, 0.25);
-    }
-
-    .arena-btn:active {
-      transform: scale(0.95);
-    }
-
     .arena-frame-wrap {
       flex: 1;
       min-height: 0;
       border-radius: 24px;
       border: 1.5px solid rgba(255, 255, 255, 0.42);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
       overflow: hidden;
       background: #38bdf8;
-      position: relative;
     }
+    #game-iframe { width: 100%; height: 100%; border: none; display: block; }
 
-    #game-iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-    }
-
-    /* Toast */
     #portal-toast {
       position: fixed;
-      bottom: max(22px, env(safe-area-inset-bottom) + 12px);
+      bottom: max(84px, env(safe-area-inset-bottom) + 74px);
       left: 50%;
-      transform: translateX(-50%) translateY(16px);
+      transform: translateX(-50%) translateY(14px);
       z-index: 80;
-      padding: 10px 18px;
+      padding: 9px 16px;
       border-radius: 999px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 700;
       color: #fff;
-      background: rgba(15, 23, 42, 0.78);
+      background: rgba(15, 23, 42, 0.82);
       border: 1px solid rgba(255, 255, 255, 0.35);
       backdrop-filter: blur(16px);
       opacity: 0;
@@ -685,11 +737,7 @@
       transition: opacity 0.2s ease, transform 0.2s ease;
       white-space: nowrap;
     }
-
-    #portal-toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    #portal-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
@@ -697,97 +745,149 @@
   <div class="ambient-overlay"></div>
 
   <main class="page">
-    <!-- Navbar -->
+    <!-- Top Glass Navbar -->
     <header class="navbar glass">
-      <a href="#beranda" class="brand">
+      <div class="brand" id="brand-home" role="button" tabindex="0">
         <span class="brand-orb">✦</span>
         <span>GlassArcade</span>
-      </a>
-      <nav class="nav-links">
-        <a href="#fitur" class="nav-link hide-sm">Fitur</a>
-        <a href="#koleksi" class="nav-link hide-sm">Koleksi</a>
-        <button type="button" class="nav-cta" id="nav-play-btn">Mainkan</button>
-      </nav>
+      </div>
+      <button type="button" class="nav-cta" id="nav-play-btn">Mainkan</button>
     </header>
 
-    <!-- Hero -->
-    <section id="beranda" class="hero glass">
-      <div>
-        <div class="badge-row">
-          <span class="glass-pill live"><i class="live-dot"></i> Siap Dimainkan</span>
-          <span class="glass-pill">Three.js · Liquid Glass</span>
-        </div>
-        <h1>Mainkan <span class="grad">Voxel Dash</span> di Ruang Kaca Cair</h1>
-        <p>Portal arcade modern bergaya liquid glass berbasis Three.js yang dirancang ringan untuk smartphone. Geser jalur, hindari kereta, pilih karakter favoritmu, dan aktifkan sepeda ekstra nyawa kapan saja.</p>
-        <div class="hero-actions">
-          <button type="button" class="btn-liquid btn-liquid-primary" id="hero-play-btn">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
-            MAINKAN SEKARANG
-          </button>
-          <a href="#fitur" class="btn-liquid btn-liquid-ghost">Cara Bermain</a>
-        </div>
-      </div>
-
-      <div class="showcase-card" id="showcase-launch" role="button" tabindex="0" aria-label="Buka game Voxel Dash">
-        <div class="showcase-art">
-          <div class="mini-track"><div class="mini-rails"></div></div>
-          <div class="mini-play-btn">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" style="margin-left:3px"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+    <!-- TAB 1: BERANDA -->
+    <div id="view-home" class="tab-view active">
+      <section class="hero glass">
+        <div>
+          <div class="badge-row">
+            <span class="glass-pill live"><i class="live-dot"></i> <span id="hero-active-count">3 Game Aktif</span></span>
+            <span class="glass-pill">Three.js · Liquid Glass</span>
+          </div>
+          <h1>Mainkan <span class="grad">Voxel Games</span> di Ruang Kaca Cair</h1>
+          <p>Portal arcade modern bergaya liquid glass berbasis Three.js yang dirancang ringan untuk smartphone. Jelajahi 3 game voxel siap main langsung dari browser tanpa instalasi.</p>
+          <div class="hero-actions">
+            <button type="button" class="btn-liquid btn-liquid-primary" id="hero-play-btn">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+              MAINKAN SEKARANG
+            </button>
+            <button type="button" class="btn-liquid btn-liquid-ghost" id="hero-browse-btn">Cari Game</button>
           </div>
         </div>
-        <div class="showcase-meta">
+
+        <div class="showcase-card" id="showcase-launch" role="button" tabindex="0" aria-label="Buka game Voxel Dash">
+          <div class="showcase-art">
+            <div class="mini-track"><div class="mini-rails"></div></div>
+            <div class="mini-play-btn">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" style="margin-left:3px"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+            </div>
+          </div>
+          <div class="showcase-meta">
+            <div>
+              <strong>Voxel Dash 3D</strong>
+              <span>4 Karakter · Sepeda · Toko Upgrade</span>
+            </div>
+            <div class="char-dots">
+              <i style="background:#ef4444"></i>
+              <i style="background:#ec4899"></i>
+              <i style="background:#22c55e"></i>
+              <i style="background:#8b5cf6"></i>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-head">
+          <h2>Sorotan Fitur</h2>
+          <span>Optimal untuk layar sentuh</span>
+        </div>
+        <div class="features-grid" style="margin-top:12px">
+          <article class="feature-card glass">
+            <span class="feature-icon">🏃</span>
+            <h3>Voxel Dash</h3>
+            <p>Endless runner 3 jalur, 4 karakter, sepeda +1 nyawa (2x tap), serta toko upgrade lengkap.</p>
+          </article>
+          <article class="feature-card glass">
+            <span class="feature-icon">🚙</span>
+            <h3>Voxel Climb</h3>
+            <p>Balapan bukit landscape dengan 4 kendaraan voxel, bonus flip, dan garasi upgrade.</p>
+          </article>
+          <article class="feature-card glass">
+            <span class="feature-icon">🌻</span>
+            <h3>Voxel Garden</h3>
+            <p>Pertahanan halaman 5×9 dari gelombang zombie dengan 4 tanaman dan mesin pemotong rumput.</p>
+          </article>
+          <article class="feature-card glass">
+            <span class="feature-icon">⚡</span>
+            <h3>Ringan & Cepat</h3>
+            <p>Animasi kaca cair 3D otomatis dijeda saat bermain agar GPU HP fokus menjaga FPS game.</p>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 2: GAME & PENCARIAN -->
+    <div id="view-games" class="tab-view">
+      <section class="search-panel glass">
+        <div class="section-head" style="padding:0">
+          <h2>Koleksi & Pencarian Game</h2>
+          <span id="search-count-label">3 game</span>
+        </div>
+        <div class="search-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input id="game-search-input" type="search" placeholder="Cari game voxel (Dash, Climb, Garden)..." autocomplete="off" />
+          <button type="button" class="clear-search-btn" id="clear-search-btn" aria-label="Hapus pencarian">×</button>
+        </div>
+        <div class="filter-row" id="genre-filters"></div>
+      </section>
+
+      <div class="library-grid" id="library-grid"></div>
+    </div>
+
+    <!-- TAB 3: PROFIL PEMBUAT -->
+    <div id="view-profile" class="tab-view">
+      <section class="profile-card glass">
+        <div class="profile-avatar" id="prof-avatar">G</div>
+        <div class="profile-name" id="prof-name">Kreator GlassArcade</div>
+        <div class="profile-role">Pembuat & Kurator Game Voxel</div>
+        <p class="profile-bio" id="prof-bio">Membangun koleksi game 3D voxel ringan yang seru dimainkan langsung dari browser smartphone di dalam portal bertema liquid glass.</p>
+
+        <div class="profile-stats">
+          <div class="pstat">
+            <strong id="prof-game-count">3</strong>
+            <span>Game Aktif</span>
+          </div>
+          <div class="pstat">
+            <strong>3D</strong>
+            <span>Three.js</span>
+          </div>
+          <div class="pstat">
+            <strong>HP</strong>
+            <span>Mobile First</span>
+          </div>
+        </div>
+
+        <div class="profile-actions">
+          <button type="button" class="btn-liquid btn-liquid-primary" id="toggle-edit-profile-btn">Edit Profil</button>
+          <a class="btn-liquid btn-liquid-ghost" id="prof-github-link" href="https://github.com" target="_blank" rel="noopener" style="display:none">GitHub</a>
+        </div>
+
+        <form class="profile-form" id="profile-form">
           <div>
-            <strong>Voxel Dash 3D</strong>
-            <span>4 Karakter · Sepeda · Toko Upgrade</span>
+            <label for="inp-prof-name">Nama Tampilan</label>
+            <input id="inp-prof-name" type="text" maxlength="40" placeholder="Nama kamu..." />
           </div>
-          <div class="char-dots" title="4 Karakter Tersedia">
-            <i style="background:#ef4444"></i>
-            <i style="background:#ec4899"></i>
-            <i style="background:#22c55e"></i>
-            <i style="background:#8b5cf6"></i>
+          <div>
+            <label for="inp-prof-bio">Bio Singkat</label>
+            <textarea id="inp-prof-bio" maxlength="160" placeholder="Ceritakan singkat tentang dirimu..."></textarea>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Features -->
-    <section id="fitur">
-      <div class="section-head">
-        <h2>Fitur & Kontrol</h2>
-        <span>Optimal untuk layar sentuh</span>
-      </div>
-      <div class="features-grid" style="margin-top:12px">
-        <article class="feature-card glass">
-          <span class="feature-icon">👆</span>
-          <h3>Kontrol Swipe Cepat</h3>
-          <p>Usap kiri/kanan pindah jalur, atas untuk lompat, bawah untuk bergelinding atau fast-drop di udara.</p>
-        </article>
-        <article class="feature-card glass">
-          <span class="feature-icon">🚲</span>
-          <h3>Sepeda (+1 Nyawa)</h3>
-          <p>Ketuk layar 2 kali saat bermain (atau tombol B/Shift) untuk memunculkan sepeda pelindung tabrakan.</p>
-        </article>
-        <article class="feature-card glass">
-          <span class="feature-icon">🧢</span>
-          <h3>4 Karakter Voxel</h3>
-          <p>Pilih Raka, Siti, Budi, atau Alya langsung di layar awal lengkap dengan aksesori unik masing-masing.</p>
-        </article>
-        <article class="feature-card glass">
-          <span class="feature-icon">🧲</span>
-          <h3>Toko & Power-Up</h3>
-          <p>Ambil Magnet & Tameng, lalu upgrade durasi serta Pengganda Skor dan beli Sepeda di Toko.</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- Library -->
-    <section id="koleksi">
-      <div class="section-head">
-        <h2>Koleksi Arcade</h2>
-        <span id="active-count">1 game aktif</span>
-      </div>
-      <div class="library-grid" id="library-grid" style="margin-top:12px"></div>
-    </section>
+          <div>
+            <label for="inp-prof-gh">Username GitHub (opsional)</label>
+            <input id="inp-prof-gh" type="text" maxlength="40" placeholder="contoh: usernamekamu" />
+          </div>
+          <button type="submit" class="btn-liquid btn-liquid-primary" style="width:100%">Simpan Profil</button>
+        </form>
+      </section>
+    </div>
 
     <footer class="footer glass">
       <span><strong>GlassArcade</strong> — Dibuat dengan Three.js</span>
@@ -795,21 +895,37 @@
     </footer>
   </main>
 
+  <!-- Floating Bottom Navigation Dock (Liquid Glass) -->
+  <nav class="bottom-dock" id="bottom-dock" aria-label="Navigasi Utama">
+    <button type="button" class="dock-btn active" data-tab="home">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path></svg>
+      <span>Beranda</span>
+    </button>
+    <button type="button" class="dock-btn" data-tab="games">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"></rect><line x1="6" y1="12" x2="10" y2="12"></line><line x1="8" y1="10" x2="8" y2="14"></line><circle cx="15.5" cy="11" r="1"></circle><circle cx="17.5" cy="13" r="1"></circle></svg>
+      <span>Game</span>
+    </button>
+    <button type="button" class="dock-btn" data-tab="profile">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+      <span>Profil</span>
+    </button>
+  </nav>
+
   <!-- Liquid Glass Game Arena Modal -->
   <div id="game-modal" aria-hidden="true">
     <div class="arena-bar glass">
       <div class="arena-title">
         <span class="live-dot"></span>
-        <span>Voxel Dash</span>
+        <span id="arena-game-title">Voxel Dash</span>
       </div>
       <div class="arena-controls">
-        <button type="button" class="arena-btn" id="arena-reload-btn" title="Muat ulang game">↻ Ulang</button>
-        <button type="button" class="arena-btn" id="arena-fs-btn" title="Layar penuh">⛶ Penuh</button>
-        <button type="button" class="arena-btn" id="arena-close-btn" title="Kembali ke beranda">✕ Tutup</button>
+        <button type="button" class="arena-btn" id="arena-reload-btn">↻ Ulang</button>
+        <button type="button" class="arena-btn" id="arena-fs-btn">⛶ Penuh</button>
+        <button type="button" class="arena-btn" id="arena-close-btn">✕ Tutup</button>
       </div>
     </div>
     <div class="arena-frame-wrap" id="arena-frame-wrap">
-      <iframe id="game-iframe" title="Voxel Dash 3D" allow="autoplay; fullscreen"></iframe>
+      <iframe id="game-iframe" title="GlassArcade Game" allow="autoplay; fullscreen"></iframe>
     </div>
   </div>
 
@@ -820,8 +936,7 @@
     (function () {
       'use strict';
 
-      // Katalog game dimuat otomatis dari games.json (tambah game tanpa edit index.html!)
-      const FALLBACK_GAMES = [
+      let gameCatalog = [
         {
           id: 'voxel-dash',
           title: 'Voxel Dash',
@@ -829,10 +944,43 @@
           status: 'active',
           description: 'Berlari tanpa henti di jalur kereta voxel, kumpulkan koin, upgrade power-up di Toko, dan pakai sepeda ekstra nyawa.',
           url: 'games/voxel-dash.html'
+        },
+        {
+          id: 'voxel-climb',
+          title: 'Voxel Climb',
+          genre: 'Hill Racing',
+          status: 'active',
+          description: 'Taklukkan perbukitan voxel landscape dengan 4 kendaraan, upgrade garasi, dan bonus flip.',
+          url: 'games/voxel-climb.html'
+        },
+        {
+          id: 'voxel-garden',
+          title: 'Voxel Garden',
+          genre: 'Defense',
+          status: 'active',
+          description: 'Pertahankan halaman voxel dari gelombang zombie dengan 4 tanaman dan mesin pemotong rumput.',
+          url: 'games/voxel-garden.html'
         }
       ];
-      let gameCatalog = FALLBACK_GAMES.slice();
-      let currentGame = FALLBACK_GAMES[0];
+      function loadGameIntoIframe(g) {
+        if (g && g.url) gameIframe.src = g.url;
+      }
+      function clearGameIframe() {
+        gameIframe.src = 'about:blank';
+      }
+      async function initCatalog() {
+        try {
+          const res = await fetch('games.json', { cache: 'no-store' });
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data) && data.length > 0) {
+              gameCatalog = data;
+              renderGenreChips();
+              renderLibrary();
+            }
+          }
+        } catch (e) {}
+      }
 
       // ============================================================
       // 1. THREE.JS LIQUID GLASS BACKGROUND
@@ -850,7 +998,6 @@
         varying vec3 vNormal;
         varying vec3 vViewPos;
         varying float vWave;
-
         void main() {
           vec3 p = position;
           float w = sin(p.x * 2.1 + uTime * 0.9) * cos(p.y * 1.9 + uTime * 0.7) * sin(p.z * 1.7 + uTime * 0.8);
@@ -871,23 +1018,19 @@
         varying vec3 vNormal;
         varying vec3 vViewPos;
         varying float vWave;
-
         void main() {
           vec3 N = normalize(vNormal);
           vec3 V = normalize(vViewPos);
           float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.4);
-
-          vec3 lightDir1 = normalize(vec3(0.6, 0.85, 0.5));
-          vec3 lightDir2 = normalize(vec3(-0.7, -0.3, 0.6));
-          float spec1 = pow(max(dot(reflect(-lightDir1, N), V), 0.0), 28.0);
-          float spec2 = pow(max(dot(reflect(-lightDir2, N), V), 0.0), 14.0);
-
+          vec3 l1 = normalize(vec3(0.6, 0.85, 0.5));
+          vec3 l2 = normalize(vec3(-0.7, -0.3, 0.6));
+          float s1 = pow(max(dot(reflect(-l1, N), V), 0.0), 28.0);
+          float s2 = pow(max(dot(reflect(-l2, N), V), 0.0), 14.0);
           vec3 baseCol = mix(uColorA, uColorB, 0.5 + 0.5 * vWave);
           vec3 col = mix(baseCol * 0.55, uRimColor, fresnel * 0.92);
-          col += vec3(1.0, 0.98, 0.95) * spec1 * 0.9;
-          col += uColorB * spec2 * 0.45;
-
-          float alpha = clamp(0.28 + fresnel * 0.64 + spec1 * 0.45, 0.25, 0.92);
+          col += vec3(1.0, 0.98, 0.95) * s1 * 0.9;
+          col += uColorB * s2 * 0.45;
+          float alpha = clamp(0.28 + fresnel * 0.64 + s1 * 0.45, 0.25, 0.92);
           gl_FragColor = vec4(col, alpha);
         }
       `;
@@ -899,7 +1042,6 @@
           bgModeLabel.textContent = 'Mode Ringan (Canvas)';
           return;
         }
-
         scene = new THREE.Scene();
         camera = new THREE.PerspectiveCamera(48, window.innerWidth / Math.max(1, window.innerHeight), 0.1, 100);
         camera.position.z = 11.5;
@@ -910,7 +1052,6 @@
           { geo: new THREE.TorusKnotGeometry(1.35, 0.42, 96, 18), pos: [0.4, 2.3, -4.5], cA: 0x22d3ee, cB: 0xfde047, rim: 0xffffff, amp: 0.08, speed: 0.7 },
           { geo: new THREE.IcosahedronGeometry(1.35, 4), pos: [-1.4, -2.8, -2.8], cA: 0x818cf8, cB: 0x2dd4bf, rim: 0xf0f9ff, amp: 0.16, speed: 1.2 }
         ];
-
         for (const cfg of configs) {
           const mat = new THREE.ShaderMaterial({
             vertexShader: liquidVert,
@@ -930,7 +1071,6 @@
           scene.add(mesh);
           liquidMeshes.push({ mesh, mat, basePos: [...cfg.pos], speed: cfg.speed });
         }
-
         onResize();
         window.addEventListener('resize', onResize);
       }
@@ -952,12 +1092,10 @@
 
       let rafId = null;
       const startTime = performance.now();
-
       function animateBg(now) {
         rafId = requestAnimationFrame(animateBg);
         if (bgPaused || !renderer) return;
         const t = (now - startTime) * 0.001;
-
         for (let i = 0; i < liquidMeshes.length; i++) {
           const item = liquidMeshes[i];
           item.mat.uniforms.uTime.value = t * item.speed + i * 1.7;
@@ -965,7 +1103,6 @@
           item.mesh.rotation.x = Math.sin(t * 0.28 + i) * 0.35;
           item.mesh.position.y = item.basePos[1] + Math.sin(t * 0.55 + i * 2.1) * 0.4;
         }
-
         camera.position.x += (pointerX * 0.9 - camera.position.x) * 0.04;
         camera.position.y += (-pointerY * 0.55 - camera.position.y) * 0.04;
         camera.lookAt(0, 0, -1.5);
@@ -973,15 +1110,17 @@
       }
 
       // ============================================================
-      // 2. GAME ARENA CONTROLS & TOAST
+      // 2. TABS, SEARCH, FILTER & PROFILE LOGIC
       // ============================================================
-      const gameModal = document.getElementById('game-modal');
-      const gameIframe = document.getElementById('game-iframe');
-      const arenaFrameWrap = document.getElementById('arena-frame-wrap');
-      const toastEl = document.getElementById('portal-toast');
-      const arenaTitleText = document.querySelector('.arena-title span:last-child');
+      const bottomDock = document.getElementById('bottom-dock');
       const libraryGrid = document.getElementById('library-grid');
-      const activeCountEl = document.getElementById('active-count');
+      const genreFiltersEl = document.getElementById('genre-filters');
+      const searchInput = document.getElementById('game-search-input');
+      const clearSearchBtn = document.getElementById('clear-search-btn');
+      const searchCountLabel = document.getElementById('search-count-label');
+      const heroActiveCount = document.getElementById('hero-active-count');
+      const profGameCount = document.getElementById('prof-game-count');
+      const toastEl = document.getElementById('portal-toast');
       let toastTimer = null;
 
       function showToast(msg) {
@@ -991,65 +1130,71 @@
         toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
       }
 
-      function openGame(gameObj) {
-        const g = (gameObj && gameObj.url) ? gameObj : (currentGame || gameCatalog.find((x) => x.status === 'active' && x.url));
-        if (!g || !g.url) {
-          showToast('Game belum tersedia');
-          return;
-        }
-        currentGame = g;
-        if (arenaTitleText) arenaTitleText.textContent = g.title;
-        gameIframe.src = g.url;
-        gameModal.classList.add('open');
-        gameModal.setAttribute('aria-hidden', 'false');
-        document.body.style.overflow = 'hidden';
-        // Pause outer WebGL loop so smartphone GPU focuses 100% on the game
-        bgPaused = true;
-        bgModeLabel.textContent = 'Latar 3D: Dijeda (Mode Game)';
-      }
-
-      function closeGame() {
-        gameModal.classList.remove('open');
-        gameModal.setAttribute('aria-hidden', 'true');
-        gameIframe.src = 'about:blank';
-        document.body.style.overflow = '';
-        bgPaused = false;
-        bgModeLabel.textContent = 'Latar 3D: Liquid Glass Aktif';
-      }
-
-      function reloadGame() {
-        if (!currentGame || !currentGame.url) return;
-        gameIframe.src = 'about:blank';
-        requestAnimationFrame(() => {
-          gameIframe.src = currentGame.url;
+      function switchTab(tab) {
+        document.querySelectorAll('.tab-view').forEach((v) => v.classList.remove('active'));
+        const target = document.getElementById('view-' + tab);
+        if (target) target.classList.add('active');
+        document.querySelectorAll('.dock-btn').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-tab') === tab);
         });
-        showToast('Game dimuat ulang');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
-      function toggleFullscreen() {
-        try {
-          if (!document.fullscreenElement) {
-            if (arenaFrameWrap.requestFullscreen) {
-              arenaFrameWrap.requestFullscreen().catch(() => {
-                showToast('Gunakan mode pratinjau penuh di browser');
-              });
-            }
-          } else {
-            document.exitFullscreen().catch(() => {});
-          }
-        } catch (e) {
-          showToast('Layar penuh tidak didukung di bingkai ini');
-        }
+      document.querySelectorAll('.dock-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+      document.getElementById('brand-home').addEventListener('click', () => switchTab('home'));
+      document.getElementById('hero-browse-btn').addEventListener('click', () => {
+        switchTab('games');
+        setTimeout(() => searchInput.focus(), 200);
+      });
+
+      let selectedGenre = 'Semua';
+
+      function renderGenreChips() {
+        const genres = ['Semua', ...new Set(gameCatalog.map((g) => g.genre))];
+        genreFiltersEl.innerHTML = '';
+        genres.forEach((gn) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'filter-chip' + (gn === selectedGenre ? ' active' : '');
+          btn.textContent = gn;
+          btn.addEventListener('click', () => {
+            selectedGenre = gn;
+            renderGenreChips();
+            renderLibrary();
+          });
+          genreFiltersEl.appendChild(btn);
+        });
       }
 
       function renderLibrary() {
-        if (!libraryGrid) return;
         const activeCount = gameCatalog.filter((g) => g.status === 'active').length;
-        if (activeCountEl) activeCountEl.textContent = activeCount + ' game aktif';
+        heroActiveCount.textContent = activeCount + ' Game Aktif';
+        profGameCount.textContent = String(activeCount);
+
+        const q = searchInput.value.trim().toLowerCase();
+        clearSearchBtn.style.display = q ? 'inline-flex' : 'none';
+
+        const filtered = gameCatalog.filter((g) => {
+          const matchGenre = selectedGenre === 'Semua' || g.genre === selectedGenre;
+          const matchQuery = !q ||
+            g.title.toLowerCase().includes(q) ||
+            g.genre.toLowerCase().includes(q) ||
+            g.description.toLowerCase().includes(q);
+          return matchGenre && matchQuery;
+        });
+
+        searchCountLabel.textContent = filtered.length + ' game ditemukan';
         libraryGrid.innerHTML = '';
 
-        gameCatalog.forEach((g) => {
-          const isActive = g.status === 'active' && g.url;
+        if (filtered.length === 0) {
+          libraryGrid.innerHTML = '<div class="empty-state glass">Tidak ada game yang cocok dengan pencarianmu.</div>';
+          return;
+        }
+
+        filtered.forEach((g) => {
+          const isActive = g.status === 'active';
           const card = document.createElement('article');
           card.className = 'game-tile glass';
           card.innerHTML =
@@ -1074,56 +1219,144 @@
         });
       }
 
-      async function loadCatalog() {
-        try {
-          const res = await fetch('games.json', { cache: 'no-store' });
-          if (res.ok) {
-            const data = await res.json();
-            if (Array.isArray(data) && data.length > 0) {
-              gameCatalog = data;
-              currentGame = data.find((x) => x.status === 'active' && x.url) || data[0];
-            }
-          }
-        } catch (e) {
-          // Fallback to FALLBACK_GAMES when opened directly via file://
-        }
+      searchInput.addEventListener('input', renderLibrary);
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
         renderLibrary();
-      }
-      loadCatalog();
-
-      document.getElementById('nav-play-btn').addEventListener('click', () => openGame());
-      document.getElementById('hero-play-btn').addEventListener('click', () => openGame());
-      document.getElementById('showcase-launch').addEventListener('click', () => openGame());
-      document.getElementById('showcase-launch').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          openGame();
-        }
+        searchInput.focus();
       });
 
+      // Profile persistence (user-customizable right in browser)
+      const DEFAULT_PROFILE = {
+        name: 'Kreator GlassArcade',
+        bio: 'Membangun koleksi game 3D voxel ringan yang seru dimainkan langsung dari browser smartphone di dalam portal bertema liquid glass.',
+        github: ''
+      };
+      function loadProfile() {
+        try {
+          const r = JSON.parse(localStorage.getItem('glass_arcade_profile') || '{}');
+          return {
+            name: (r.name || DEFAULT_PROFILE.name).slice(0, 40),
+            bio: (r.bio || DEFAULT_PROFILE.bio).slice(0, 160),
+            github: (r.github || '').replace(/[^a-zA-Z0-9-]/g, '').slice(0, 40)
+          };
+        } catch (e) {
+          return { ...DEFAULT_PROFILE };
+        }
+      }
+      function renderProfile(p) {
+        document.getElementById('prof-name').textContent = p.name;
+        document.getElementById('prof-bio').textContent = p.bio;
+        const initial = (p.name.trim()[0] || 'G').toUpperCase();
+        document.getElementById('prof-avatar').textContent = initial;
+        const ghLink = document.getElementById('prof-github-link');
+        if (p.github) {
+          ghLink.href = 'https://github.com/' + encodeURIComponent(p.github);
+          ghLink.textContent = '@' + p.github;
+          ghLink.style.display = 'inline-flex';
+        } else {
+          ghLink.style.display = 'none';
+        }
+        document.getElementById('inp-prof-name').value = p.name;
+        document.getElementById('inp-prof-bio').value = p.bio;
+        document.getElementById('inp-prof-gh').value = p.github;
+      }
+
+      let profile = loadProfile();
+      renderProfile(profile);
+
+      const profileForm = document.getElementById('profile-form');
+      document.getElementById('toggle-edit-profile-btn').addEventListener('click', () => {
+        profileForm.classList.toggle('open');
+      });
+      profileForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        profile = {
+          name: document.getElementById('inp-prof-name').value.trim() || DEFAULT_PROFILE.name,
+          bio: document.getElementById('inp-prof-bio').value.trim() || DEFAULT_PROFILE.bio,
+          github: document.getElementById('inp-prof-gh').value.trim().replace(/^@/, '').replace(/[^a-zA-Z0-9-]/g, '')
+        };
+        try { localStorage.setItem('glass_arcade_profile', JSON.stringify(profile)); } catch (err) {}
+        renderProfile(profile);
+        profileForm.classList.remove('open');
+        showToast('Profil tersimpan!');
+      });
+
+      // ============================================================
+      // 3. GAME ARENA MODAL
+      // ============================================================
+      const gameModal = document.getElementById('game-modal');
+      const gameIframe = document.getElementById('game-iframe');
+      const arenaFrameWrap = document.getElementById('arena-frame-wrap');
+      const arenaTitleEl = document.getElementById('arena-game-title');
+      let currentGame = null;
+
+      function openGame(g) {
+        const target = g || gameCatalog.find((x) => x.status === 'active');
+        if (!target) return;
+        currentGame = target;
+        arenaTitleEl.textContent = target.title;
+        loadGameIntoIframe(target);
+        gameModal.classList.add('open');
+        gameModal.setAttribute('aria-hidden', 'false');
+        bottomDock.classList.add('hidden');
+        document.body.style.overflow = 'hidden';
+        bgPaused = true;
+        bgModeLabel.textContent = 'Latar 3D: Dijeda (Mode Game)';
+      }
+
+      function closeGame() {
+        gameModal.classList.remove('open');
+        gameModal.setAttribute('aria-hidden', 'true');
+        bottomDock.classList.remove('hidden');
+        clearGameIframe();
+        document.body.style.overflow = '';
+        bgPaused = false;
+        bgModeLabel.textContent = 'Latar 3D: Liquid Glass Aktif';
+      }
+
+      function reloadGame() {
+        if (!currentGame) return;
+        clearGameIframe();
+        requestAnimationFrame(() => loadGameIntoIframe(currentGame));
+        showToast('Game dimuat ulang');
+      }
+
+      function toggleFullscreen() {
+        try {
+          if (!document.fullscreenElement) {
+            if (arenaFrameWrap.requestFullscreen) {
+              arenaFrameWrap.requestFullscreen().catch(() => showToast('Gunakan mode layar penuh browser'));
+            }
+          } else {
+            document.exitFullscreen().catch(() => {});
+          }
+        } catch (e) {
+          showToast('Layar penuh tidak didukung di bingkai ini');
+        }
+      }
+
+      document.getElementById('nav-play-btn').addEventListener('click', () => openGame(gameCatalog[0]));
+      document.getElementById('hero-play-btn').addEventListener('click', () => openGame(gameCatalog[0]));
+      document.getElementById('showcase-launch').addEventListener('click', () => openGame(gameCatalog[0]));
       document.getElementById('arena-close-btn').addEventListener('click', closeGame);
       document.getElementById('arena-reload-btn').addEventListener('click', reloadGame);
       document.getElementById('arena-fs-btn').addEventListener('click', toggleFullscreen);
 
-      document.querySelectorAll('.coming-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const name = btn.getAttribute('data-name') || 'Game';
-          showToast(name + ' sedang dalam pengembangan');
-        });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && gameModal.classList.contains('open')) closeGame();
       });
 
-      window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && gameModal.classList.contains('open')) {
-          closeGame();
-        }
-      });
+      // Boot
+      renderGenreChips();
+      renderLibrary();
+      initCatalog();
 
       window.addEventListener('load', () => {
         initLiquidScene();
         if (rafId) cancelAnimationFrame(rafId);
         rafId = requestAnimationFrame(animateBg);
       });
-
       if (document.readyState === 'complete') {
         initLiquidScene();
         if (rafId) cancelAnimationFrame(rafId);
