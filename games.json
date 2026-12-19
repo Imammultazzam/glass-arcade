@@ -1,0 +1,41 @@
+[
+  {
+    "id": "voxel-dash",
+    "title": "Voxel Dash",
+    "genre": "3D Voxel",
+    "status": "active",
+    "description": "Berlari tanpa henti di jalur kereta voxel, kumpulkan koin, upgrade power-up di Toko, dan pakai sepeda ekstra nyawa.",
+    "url": "games/voxel-dash.html",
+    "tags": [
+      "4 Karakter",
+      "Sepeda",
+      "Toko Upgrade"
+    ]
+  },
+  {
+    "id": "voxel-climb",
+    "title": "Voxel Climb",
+    "genre": "Hill Racing",
+    "status": "active",
+    "description": "Taklukkan perbukitan voxel landscape dengan 4 kendaraan, upgrade garasi, dan bonus flip.",
+    "url": "games/voxel-climb.html",
+    "tags": [
+      "Landscape",
+      "4 Kendaraan",
+      "Garasi"
+    ]
+  },
+  {
+    "id": "voxel-garden",
+    "title": "Voxel Garden",
+    "genre": "Defense",
+    "status": "active",
+    "description": "Pertahankan halaman voxel dari gelombang zombie dengan 4 tanaman dan mesin pemotong rumput.",
+    "url": "games/voxel-garden.html",
+    "tags": [
+      "5x9 Petak",
+      "4 Tanaman",
+      "3 Zombie"
+    ]
+  }
+]
