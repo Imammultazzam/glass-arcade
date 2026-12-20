@@ -63,5 +63,31 @@
       "Landscape",
       "Sports"
     ]
+  },
+  {
+    "id": "voxel-buggy",
+    "title": "Voxel Buggy",
+    "genre": "Racing",
+    "status": "active",
+    "description": "Balap pantai 3D voxel 3 lap dengan 4 buggy, boost pad, kotak power-up, koin, dan minimap lintasan.",
+    "url": "games/voxel-buggy.html",
+    "tags": [
+      "3 Lap",
+      "Power-Up",
+      "Landscape"
+    ]
+  },
+  {
+    "id": "voxel-legends",
+    "title": "Voxel Legends",
+    "genre": "MOBA",
+    "status": "active",
+    "description": "Pertarungan MOBA 3v3 3D voxel dengan 3 kelas hero, gelombang minion, turret, minimap, dan arc tombol skill.",
+    "url": "games/voxel-legends.html",
+    "tags": [
+      "3v3",
+      "3 Hero",
+      "Landscape"
+    ]
   }
 ]
